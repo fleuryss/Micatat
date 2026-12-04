@@ -256,9 +256,9 @@ function renderReport() {
   document.getElementById('breakdownBody').innerHTML = `
     <tr><td>💵 Dine-in (Tunai)</td><td style="text-align:right">${fmt(tunaiTotal)}</td></tr>
     <tr><td>📱 Dine-in (QRIS)</td><td style="text-align:right">${fmt(qrisTotal)}</td></tr>
-    <tr><td>🟢 GoFood</td><td style="text-align:right">${fmt(onlineData.gofood)}</td></tr>
-    <tr><td>🔵 GrabFood</td><td style="text-align:right">${fmt(onlineData.grab)}</td></tr>
-    <tr><td>🟠 ShopeeFood</td><td style="text-align:right">${fmt(onlineData.shopee)}</td></tr>
+    <tr><td>GoFood</td><td style="text-align:right">${fmt(onlineData.gofood)}</td></tr>
+    <tr><td>GrabFood</td><td style="text-align:right">${fmt(onlineData.grab)}</td></tr>
+    <tr><td>ShopeeFood</td><td style="text-align:right">${fmt(onlineData.shopee)}</td></tr>
   `;
   document.getElementById('breakdownFoot').innerHTML = `
     <tr><td>Total Pemasukan Hari Ini</td><td style="text-align:right;font-size:1.1rem;color:var(--c-brand-dark)">${fmt(grand)}</td></tr>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiCatat — Kasir Pintar Warung Mi 021</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR NAV ══════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="logo">🍜</span>
+    <div>
+      <span class="name">MiCatat</span>
+      <span class="sub">Warung Mi 021</span>
+    </div>
+  </div>
+
+  <button class="nav-item active" onclick="goTo('kasir')" data-nav="kasir">
+    <span class="nav-icon">🏪</span><span>Kasir</span>
+  </button>
+  <button class="nav-item" onclick="goTo('riwayat')" data-nav="riwayat">
+    <span class="nav-icon">📋</span><span>Riwayat</span>
+    <span class="nav-badge" id="navBadge">0</span>
+  </button>
+  <button class="nav-item" onclick="goTo('laporan')" data-nav="laporan">
+    <span class="nav-icon">📊</span><span>Laporan</span>
+  </button>
+  <button class="nav-item" onclick="goTo('stok')" data-nav="stok">
+    <span class="nav-icon">🥬</span><span>Stok Besok</span>
+  </button>
+
+  <div class="sidebar-footer">
+    Sprint 1–3 Prototype<br>© 2026 Tim MiCatat
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE: KASIR ══════════════ -->
+<div class="main page visible" id="page-kasir">
+  <div class="kasir-layout">
+
+    <!-- Menu Panel -->
+    <div class="kasir-menu">
+      <div class="cat-tabs">
+        <button class="cat-tab active" onclick="filterCat('semua',this)">Semua</button>
+        <button class="cat-tab" onclick="filterCat('mie',this)">Mie</button>
+        <button class="cat-tab" onclick="filterCat('lauk',this)">Lauk & Nasi</button>
+        <button class="cat-tab" onclick="filterCat('minum',this)">Minuman</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Cart Panel -->
+    <div class="kasir-cart">
+      <div class="cart-head">
+        <h2>🧾 Pesanan Dine-in</h2>
+        <button class="btn-text" onclick="clearCart()">Kosongkan</button>
+      </div>
+      <div class="cart-body" id="cartBody">
+        <div class="cart-empty"><span class="ce-icon">🛒</span>Ketuk menu di kiri<br>untuk mulai mencatat</div>
+      </div>
+      <div class="cart-foot">
+        <div class="total-line">
+          <span class="tl-label">Total Tagihan</span>
+          <span class="tl-amount" id="totalDisplay">Rp 0</span>
+        </div>
+        <div class="pay-btns">
+          <button class="btn-pay btn-cash" id="btnCash" onclick="payCash()" disabled>
+            💵 Tunai<span class="bp-sub">Langsung simpan</span>
+          </button>
+          <button class="btn-pay btn-qris" id="btnQris" onclick="openQris()" disabled>
+            📱 QRIS<span class="bp-sub">Nominal terkunci</span>
+          </button>
+        </div>
+      </div>
+      <div class="cart-recap">
+        <span>Hari ini: <b id="recapCount">0</b> pesanan</span>
+        <span>Dine-in: <b id="recapTotal">Rp 0</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: RIWAYAT ══════════════ -->
+<div class="main page" id="page-riwayat">
+  <div class="page-header">
+    <div>
+      <h1>📋 Riwayat Transaksi</h1>
+      <div class="desc">Semua transaksi dine-in yang tercatat hari ini</div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="filter-bar">
+      <span class="f-label">Filter:</span>
+      <select id="filterMethod" onchange="renderHistory()">
+        <option value="all">Semua Metode</option>
+        <option value="Tunai">Tunai</option>
+        <option value="QRIS">QRIS</option>
+      </select>
+      <button class="btn-text" style="color:var(--c-blue);margin-left:auto" onclick="exportCSV()">📥 Ekspor CSV</button>
+    </div>
+    <div style="overflow-x:auto;border:1px solid var(--c-border);border-radius:var(--radius);background:var(--c-surface)">
+      <table class="trx-table">
+        <thead><tr>
+          <th>ID</th><th>Waktu</th><th>Item</th><th>Metode</th><th>Total</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="historyBody">
+          <tr><td colspan="6" class="trx-empty">Belum ada transaksi hari ini.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: LAPORAN ══════════════ -->
+<div class="main page" id="page-laporan">
+  <div class="page-header">
+    <div>
+      <h1>📊 Laporan Laba-Rugi Harian</h1>
+      <div class="desc">Gabungan pemasukan dine-in & platform online hari ini</div>
+    </div>
+  </div>
+  <div class="page-content">
+
+    <!-- Stat Cards -->
+    <div class="report-grid" id="statCards">
+      <div class="stat-card sc-orange">
+        <div class="sc-label">Pemasukan Dine-in</div>
+        <div class="sc-value" id="statDine">Rp 0</div>
+        <div class="sc-sub"><span id="statDineCount">0</span> transaksi</div>
+      </div>
+      <div class="stat-card sc-green">
+        <div class="sc-label">Pemasukan Online</div>
+        <div class="sc-value" id="statOnline">Rp 0</div>
+        <div class="sc-sub">GoFood + GrabFood + ShopeeFood</div>
+      </div>
+      <div class="stat-card sc-blue">
+        <div class="sc-label">Total Gabungan</div>
+        <div class="sc-value" id="statGrand">Rp 0</div>
+        <div class="sc-sub">Dine-in + Online</div>
+      </div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="section-heading">📈 Komposisi Pemasukan</div>
+    <div class="bar-chart" id="barChart">
+      <div class="bar-row">
+        <span class="bar-label">Dine-in</span>
+        <div class="bar-track"><div class="bar-fill bf-dine" id="barDine" style="width:0"><span class="bar-val" id="barDineVal">Rp 0</span></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">GoFood</span>
+        <div class="bar-track"><div class="bar-fill bf-gofood" id="barGofood" style="width:0"><span class="bar-val" id="barGofoodVal">Rp 0</span></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">GrabFood</span>
+        <div class="bar-track"><div class="bar-fill bf-grab" id="barGrab" style="width:0"><span class="bar-val" id="barGrabVal">Rp 0</span></div></div>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">ShopeeFood</span>
+        <div class="bar-track"><div class="bar-fill bf-shopee" id="barShopee" style="width:0"><span class="bar-val" id="barShopeeVal">Rp 0</span></div></div>
+      </div>
+    </div>
+
+    <!-- Online Input -->
+    <div class="section-heading">✏️ Input Pemasukan Online Hari Ini</div>
+    <div class="online-input-card">
+      <div class="oi-row">
+        <div class="oi-platform"><span class="oi-dot" style="background:#16a34a"></span> GoFood</div>
+        <input class="oi-input" type="number" id="inGofood" placeholder="Masukkan jumlah (Rp)" min="0">
+      </div>
+      <div class="oi-row">
+        <div class="oi-platform"><span class="oi-dot" style="background:#2563eb"></span> GrabFood</div>
+        <input class="oi-input" type="number" id="inGrab" placeholder="Masukkan jumlah (Rp)" min="0">
+      </div>
+      <div class="oi-row">
+        <div class="oi-platform"><span class="oi-dot" style="background:#ea580c"></span> ShopeeFood</div>
+        <input class="oi-input" type="number" id="inShopee" placeholder="Masukkan jumlah (Rp)" min="0">
+      </div>
+      <button class="btn-save-online" onclick="saveOnline()">💾 Simpan Pemasukan Online</button>
+    </div>
+
+    <!-- Breakdown Table -->
+    <div class="section-heading">📝 Rincian Laba-Rugi Harian</div>
+    <div style="background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm)">
+      <table class="breakdown-table">
+        <thead><tr><th>Sumber</th><th style="text-align:right">Jumlah</th></tr></thead>
+        <tbody id="breakdownBody"></tbody>
+        <tfoot id="breakdownFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: STOK BESOK ══════════════ -->
+<div class="main page" id="page-stok">
+  <div class="page-header">
+    <div>
+      <h1>🥬 Estimasi Bahan Baku Besok</h1>
+      <div class="desc">Rekomendasi belanja & persiapan bahan segar agar tidak basi maupun kehabisan</div>
+    </div>
+  </div>
+  <div class="page-content">
+
+    <!-- Status & Controls Banner -->
+    <div class="stok-banner" id="stokBanner">
+      <div class="sb-info">
+        <span class="sb-icon" id="sbIcon">⏳</span>
+        <div>
+          <div class="sb-title" id="sbTitle">Estimasi Awal (Data &lt; 7 Hari)</div>
+          <div class="sb-desc" id="sbDesc">Menggunakan data penjualan hari ini &amp; baseline warung. Akurasi meningkat otomatis setelah 7 hari tercatat.</div>
+        </div>
+      </div>
+      <div class="sb-actions">
+        <select class="sel-cond" id="stokCond" onchange="renderStok()">
+          <option value="1">Hari Biasa (Normal)</option>
+          <option value="1.2">Hari Ramai / Akhir Pekan (+20%)</option>
+          <option value="0.85">Hari Sepi / Hujan (−15%)</option>
+        </select>
+        <button class="btn-sim" id="btnSim7" onclick="toggleSim7()">🧪 Simulasi Data 7 Hari</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="report-grid">
+      <div class="stat-card sc-orange">
+        <div class="sc-label">Total Porsi Terjual Hari Ini</div>
+        <div class="sc-value" id="stokTodayPortions">0 porsi</div>
+        <div class="sc-sub">Dari transaksi kasir dine-in</div>
+      </div>
+      <div class="stat-card sc-blue">
+        <div class="sc-label">Target Estimasi Besok</div>
+        <div class="sc-value" id="stokTargetPortions">0 porsi</div>
+        <div class="sc-sub" id="stokBasisSub">Termasuk keamanan stok +5%</div>
+      </div>
+      <div class="stat-card sc-green">
+        <div class="sc-label">Kesiapan Bahan Baku</div>
+        <div class="sc-value" id="stokPrepCount">0 / 5</div>
+        <div class="sc-sub">Checklist belanja &amp; persiapan</div>
+      </div>
+    </div>
+
+    <!-- Ingredient Cards Checklist -->
+    <div class="section-heading">🛒 Rekomendasi Belanja &amp; Persiapan Besok</div>
+    <div class="stok-grid" id="stokGrid"></div>
+
+    <!-- Menu Basis Table -->
+    <div class="section-heading">🍜 Rincian Kebutuhan per Kelompok Menu</div>
+    <div class="stok-detail-card">
+      <table class="breakdown-table">
+        <thead>
+          <tr>
+            <th>Kelompok Menu</th>
+            <th style="text-align:right">Porsi Basis</th>
+            <th style="text-align:right">Estimasi Besok</th>
+            <th style="text-align:right">Bahan Utama</th>
+          </tr>
+        </thead>
+        <tbody id="stokMenuBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ QRIS MODAL ══════════════ -->
+<div class="modal-overlay" id="qrisModal">
+  <div class="modal-card">
+    <div class="modal-title">QRIS Dinamis — Warung Mi 021</div>
+    <div class="modal-desc">Tunjukkan layar ini ke pembeli. Nominal sudah terkunci otomatis.</div>
+    <div class="qris-box">
+      <div class="qris-visual">
+        <svg width="120" height="120" viewBox="0 0 100 100">
+          <rect x="10" y="10" width="25" height="25" rx="4" fill="#ea580c"/>
+          <rect x="65" y="10" width="25" height="25" rx="4" fill="#0f172a"/>
+          <rect x="10" y="65" width="25" height="25" rx="4" fill="#0f172a"/>
+          <rect x="15" y="15" width="15" height="15" rx="2" fill="#fff"/>
+          <rect x="70" y="15" width="15" height="15" rx="2" fill="#fff"/>
+          <rect x="15" y="70" width="15" height="15" rx="2" fill="#fff"/>
+          <rect x="42" y="12" width="8" height="8" rx="1" fill="#334155"/>
+          <rect x="42" y="42" width="16" height="16" rx="3" fill="#ea580c"/>
+          <rect x="68" y="68" width="20" height="20" rx="3" fill="#334155"/>
+          <rect x="40" y="72" width="12" height="12" rx="2" fill="#475569"/>
+          <rect x="20" y="42" width="6" height="6" fill="#94a3b8"/>
+          <rect x="58" y="30" width="6" height="6" fill="#94a3b8"/>
+        </svg>
+      </div>
+      <div class="lock-badge">🔒 NOMINAL TERKUNCI</div>
+      <div class="qris-amount" id="qrisAmount">Rp 0</div>
+    </div>
+    <button class="btn-confirm" onclick="confirmPay('QRIS')">✓ Pembayaran Diterima</button>
+    <button class="btn-cancel-modal" onclick="closeModal()">Kembali</button>
+  </div>
+</div>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast" id="toast">
+  <span>✅</span><span id="toastMsg">Transaksi berhasil!</span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
